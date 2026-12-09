@@ -38,6 +38,7 @@ button.ghost{background:transparent;color:var(--mute);padding:4px 0;border:0;tex
 .err{color:#d0453a}
 .chip.hot{border-color:var(--pr);background:var(--tagbg)}.key{color:var(--pr)}
 .sub{color:var(--mute);font-size:13px;margin:0 0 8px}
+h2 a{color:inherit;text-decoration:none}h2 a:hover{text-decoration:underline}
 .br{display:inline-flex;padding:3px 10px;border-radius:6px;background:var(--branch);color:var(--branchfg);font-family:var(--mono);font-size:12px}
 .kids{margin-left:13px;border-left:2px solid var(--rail);padding-left:14px;display:flex;flex-direction:column}
 .grp{display:flex;flex-direction:column;gap:2px;padding:8px 0 4px}
@@ -46,6 +47,10 @@ button.ghost{background:transparent;color:var(--mute);padding:4px 0;border:0;tex
 .p .c{flex:none;width:44px;color:var(--mute);text-decoration:none}.p .c:hover{text-decoration:underline}
 .p .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p .s{flex:none;width:14px;text-align:center}
+.p .w{flex:none;width:64px;color:var(--mute)}.p .v{flex:none;width:64px;font-family:var(--mono);font-size:12px;color:var(--fg);text-decoration:none}.p .v:hover{text-decoration:underline}.p .dt{flex:none;margin-left:auto;padding-left:8px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.more{margin-left:8px;letter-spacing:0;text-transform:none;font-size:12px;text-decoration:underline!important}
+.sub b{font-weight:500;color:var(--fg)}
+details.hist summary{cursor:pointer;list-style:none}details.hist summary::-webkit-details-marker{display:none}details.hist summary h2{display:inline-block}details.hist summary h2::after{content:" ▸"}details.hist[open] summary h2::after{content:" ▾"}
 .next{flex:none;padding:0 7px;border-radius:999px;background:var(--tagbg);color:var(--tagfg);font-size:12px;font-weight:500}
 </style>
 </head>
@@ -56,8 +61,24 @@ button.ghost{background:transparent;color:var(--mute);padding:4px 0;border:0;tex
   pastes once and that stays in this browser's localStorage. Without a token for the private
   repository it shows nothing.
 
-  Grouping is automatic, from what GitHub already says:
-    In flight    a sub-issue has an open PR, or is on develop awaiting proof (needs-tracking-pass)
+  Live now comes first after the desk: the newest tag per surface (v*-ios, v*-android, v*-service,
+  v*-web), with its date, and what changed when the tag's GitHub Release says more than the tag name
+  (.github/workflows/github-release.yml titles it with the tag's message). Tags with no Release, or a
+  Release titled only with the tag, show the version and date alone; nothing is backfilled.
+  Release history, last on the board, lists every tag the same way, newest first. A tag never moves,
+  so its date is fetched once and kept in localStorage. Nothing about a release is written in this
+  file, so a new tag or Release shows on reload with no web release.
+
+  Releases come next: one section per open issue titled "Release X.Y" (Porter, 2026-12-08: a
+  parent issue per release, with its features, bugs and one-off tasks as sub-issues), lowest version
+  first. Under its heading is the release's plan, read from the line its body opens with:
+  **Status:** In testing · **Target:** submit Fri Dec 11. Each lists its features as rows of phases, open or closed, then its bugs and tasks. A chip
+  with an open PR already shows it (◇/◆), and PR stacks below groups PRs by version branch, so a
+  release lists no PRs of its own. Its count is closed sub-issues over all of them.
+  A feature inside a release shows only there.
+
+  Every other open feature is Not in a release, grouped automatically from what GitHub already says:
+    In flight    a sub-issue has an open PR, or is on its version branch awaiting proof (needs-tracking-pass)
     Started      some sub-issues are closed
     Not started  the rest
   A feature is any open issue typed Feature or with sub-issues; it drops off when it closes.
@@ -71,8 +92,8 @@ button.ghost{background:transparent;color:var(--mute);padding:4px 0;border:0;tex
   Desk items are left out of Standalone, so each shows once.
 
   Prod validation lists every open issue labelled prod-validation (except the old #801 hub,
-  which is no longer shown as a feature either), split into those with a PR open or on develop
-  and those still waiting on a release. A prod story is not a sub-issue of its feature, so this is
+  which is no longer shown as a feature either), split into those with a PR open or on a version
+  branch and those still waiting on a release. A prod story is not a sub-issue of its feature, so this is
   the only place it shows, and a feature's row counts development only.
 
   Maintenance lists every open issue labelled maintenance: upkeep that keeps tech debt down and
@@ -80,12 +101,13 @@ button.ghost{background:transparent;color:var(--mute);padding:4px 0;border:0;tex
   is left out of those tiers; the other maintenance issues are chips, split into those on their own
   and those inside another feature. Maintenance issues are left out of Standalone, so each shows once.
 
-  PR stacks draws every open PR under the branch it targets: main, then develop, then each
-  stack in merge order, the top one merging first.
+  PR stacks draws every open PR under the branch it targets: main, then each version branch
+  (1.3, 1.4, …) lowest first, then any other base, each stack in merge order, the top one merging
+  first. A version branch is any branch named MAJOR.MINOR (root CLAUDE.md › A branch per version).
 -->
 <main>
   <h1>Features</h1>
-  <div class="key"><span><b class="key">▲</b>desk, gates work</span><span><b class="done">✓</b>done</span><span><b class="landed">●</b>on develop, needs proof</span><span><b class="ready">◆</b>PR ready</span><span><b class="draft">◇</b>PR draft</span><span><b class="todo">○</b>to do</span></div>
+  <div class="key"><span><b class="key">▲</b>desk, gates work</span><span><b class="done">✓</b>done</span><span><b class="landed">●</b>on its version branch, needs proof</span><span><b class="ready">◆</b>PR ready</span><span><b class="draft">◇</b>PR draft</span><span><b class="todo">○</b>to do</span></div>
   <form id="auth" hidden>
     <input id="token" type="password" autocomplete="off" placeholder="Token" aria-label="Token">
     <button type="submit">Show the board</button>
@@ -121,6 +143,25 @@ const SYM = { done: '✓', landed: '●', ready: '◆', draft: '◇', todo: '○
 const labels = i => i.labels.map(l => l.name)
 const DESK = 'desk-item', DESK_HUB = 203, PROD = 'prod-validation', PROD_HUB = 801, MAINT = 'maintenance'
 function shortTitle(t, n = 34) { t = t.replace(/^[^\w#]+/u, '').split(' — ')[0]; return t.length <= n ? t : t.slice(0, n - 1).trimEnd() + '…' }
+const releaseOf = i => { const m = (i.title || '').match(/^Release (\d+\.\d+)\b/); return m ? m[1] : null }
+const byVersion = (a, b) => { const [x, y] = [a, b].map(v => v.split('.').map(Number)); return x[0] - y[0] || x[1] - y[1] }
+// A release issue's plan is one line of its body: **Status:** In testing · **Target:** Submit Fri Dec 11
+const planOf = i => { const m = (i.body || '').match(/^\*\*Status:\*\*\s*(.+?)\s*(?:·\s*\*\*Target:\*\*\s*(.+?))?\s*$/m); return m ? { status: m[1], target: m[2] || '' } : null }
+// Release tags: v1.3.1-service, v1.2.1.1-android. Root CLAUDE.md › Releases are by tag.
+const SURFACES = [['ios', 'iOS'], ['android', 'Android'], ['service', 'Backend'], ['web', 'Website']]
+const tagOf = name => { const m = name.match(/^v(\d+(?:\.\d+)*)-(ios|android|service|web)$/); return m ? { name, version: m[1], surface: m[2] } : null }
+const SHIPS = 'https://github.com/manley-studios/DailyDoublet/blob/main/CLAUDE.md#a-branch-per-version-main-is-what-is-released-and-every-pr-is-squashed'
+// A tag never moves (root CLAUDE.md), so its date is fetched once and kept in this browser.
+const DATES = 'doublets-board-tag-dates'
+async function tagDates(tags, token) {
+  let known = {}; try { known = JSON.parse(localStorage.getItem(DATES)) || {} } catch {}
+  const miss = tags.filter(t => !known[t.name])
+  const got = await Promise.all(miss.map(t => gh(`/commits/${t.commit.sha}`, token).then(c => c.commit.committer.date)))
+  miss.forEach((t, k) => { known[t.name] = got[k] })
+  try { localStorage.setItem(DATES, JSON.stringify(known)) } catch {}
+  return known
+}
+const day = iso => new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
 function featureName(t) { return shortTitle(t.split(/ — | · /)[0], 60) }
 function phaseLabel(x) {
   const t = x.title, rest = t.includes(' — ') ? t.split(' — ').slice(1).join(' — ') : t
@@ -197,27 +238,37 @@ function stacks(prs) {
     if (single.length) html.push(`<div class="grp"><p class="gh">${label}</p>${single.map(p => node(p)).join('')}</div>`)
     return html.join('')
   }
-  // Roots are branches no open PR produces: main, develop under it, and any other base.
-  const others = [...kids.keys()].filter(b => !heads.has(b) && b !== 'main' && b !== 'develop').sort()
-  const sub = [...['develop', ...others].filter(b => kids.has(b)).map(b => `<div class="grp"><div><span class="br">${esc(b)}</span></div><div class="kids">${branch(b, 'On their own')}</div></div>`)]
+  // Roots are branches no open PR produces: main, the version branches under it lowest first, and
+  // any other base.
+  const isVersion = b => /^\d+\.\d+$/.test(b)
+  const roots = [...kids.keys()].filter(b => !heads.has(b) && b !== 'main')
+  const versions = roots.filter(isVersion).sort(byVersion), others = roots.filter(b => !isVersion(b)).sort()
+  const sub = [...[...versions, ...others].filter(b => kids.has(b)).map(b => `<div class="grp"><div><span class="br">${esc(b)}</span></div><div class="kids">${branch(b, 'On their own')}</div></div>`)]
   return `<h2>PR stacks · ${prs.length} open</h2><p class="sub">Each PR sits under the branch it targets. Read down a stack in merge order: the top one merges first.</p>` +
     `<div><span class="br">main</span></div><div class="kids">${sub.join('')}${branch('main', 'Straight to main')}</div>`
 }
 
 async function load(token) {
   $('status').textContent = 'Loading…'
-  const [issuesAll, prs] = await Promise.all([pages('/issues?state=open', token), pages('/pulls?state=open', token)])
+  const [issuesAll, prs, tagsAll, ghReleases] = await Promise.all([pages('/issues?state=open', token), pages('/pulls?state=open', token), pages('/tags', token), pages('/releases', token)])
   const inPR = new Map()
   for (const pr of prs) for (const m of (pr.body || '').matchAll(/^(?:Closes|Part of|Fixes|Resolves) #(\d+)/gm))
     if (!inPR.has(+m[1])) inPR.set(+m[1], pr)
   const issues = issuesAll.filter(i => !i.pull_request)
-  const isFeature = i => (i.type && i.type.name === 'Feature') || (i.sub_issues_summary && i.sub_issues_summary.total)
+  const isFeature = i => !releaseOf(i) && ((i.type && i.type.name === 'Feature') || (i.sub_issues_summary && i.sub_issues_summary.total))
   const onDesk = i => labels(i).includes(DESK)
   const onProd = i => labels(i).includes(PROD)
   const onMaint = i => labels(i).includes(MAINT)
   const features = issues.filter(i => isFeature(i) && i.number !== DESK_HUB && i.number !== PROD_HUB).sort((a, b) => b.number - a.number)
-  const standalone = issues.filter(i => !isFeature(i) && !i.parent_issue_url && !onDesk(i) && !onProd(i) && !onMaint(i))
-  const subsOf = await Promise.all(features.map(f => pages(`/issues/${f.number}/sub_issues`, token)))
+  const standalone = issues.filter(i => !isFeature(i) && !releaseOf(i) && !i.parent_issue_url && !onDesk(i) && !onProd(i) && !onMaint(i))
+  const releases = issues.filter(releaseOf).sort((a, b) => byVersion(releaseOf(a), releaseOf(b)))
+  const relSubs = await Promise.all(releases.map(r => pages(`/issues/${r.number}/sub_issues`, token)))
+  // A release's features, open or closed, need their own phases; the open ones are fetched once below.
+  const relFeatures = relSubs.flat().filter(isFeature), inRelease = new Set(relFeatures.map(f => f.number))
+  const fetchFor = [...features, ...relFeatures.filter(f => f.state === 'closed')]
+  const fetched = await Promise.all(fetchFor.map(f => pages(`/issues/${f.number}/sub_issues`, token)))
+  const subsByNumber = new Map(fetchFor.map((f, k) => [f.number, fetched[k]]))
+  const subsOf = features.map(f => subsByNumber.get(f.number))
 
   const status = x => x.state === 'closed' ? 'done'
     : inPR.has(x.number) ? (inPR.get(x.number).draft ? 'draft' : 'ready')
@@ -229,18 +280,45 @@ async function load(token) {
     return `<a class="chip ${st}" href="${href}" title="${esc(tip)}"><i class="${st}">${SYM[st]}</i>${esc(text || phaseLabel(x))}</a>`
   }
   const tiers = { 'In flight': [], 'Started': [], 'Not started': [] }, maintRows = []
-  features.forEach((f, k) => {
-    const subs = subsOf[k], sts = subs.map(status)
-    const done = sts.filter(s => s === 'done' || s === 'landed').length
-    const tier = sts.some(s => s === 'draft' || s === 'ready' || s === 'landed') || inPR.has(f.number) ? 'In flight'
-      : sts.includes('done') ? 'Started' : 'Not started'
+  const featureRow = (f, subs) => {
+    const sts = subs.map(status), done = sts.filter(s => s === 'done' || s === 'landed').length
     let chips
     if (subs.length > 12) {
       const nd = sts.filter(s => s === 'done').length
       chips = (nd ? `<span class="chip done"><i class="done">✓</i>${nd} closed</span>` : '') + subs.filter((s, j) => sts[j] !== 'done').map(s => chip(s)).join('')
     } else chips = subs.map(s => chip(s)).join('') || '<span class="chip todo"><i class="todo">○</i>no phases yet</span>'
-    ;(onMaint(f) ? maintRows : tiers[tier]).push(`<div class="row"><div class="h"><div class="n"><a href="${f.html_url}">${esc(featureName(f.title))}</a></div>${subs.length ? `<span class="c">${done}/${subs.length}</span>` : ''}</div><div class="chips">${chips}</div></div>`)
+    const mark = f.state === 'closed' ? '<i class="done">✓</i> ' : ''
+    return `<div class="row"><div class="h"><div class="n">${mark}<a href="${f.html_url}">${esc(featureName(f.title))}</a></div>${subs.length ? `<span class="c">${done}/${subs.length}</span>` : ''}</div><div class="chips">${chips}</div></div>`
+  }
+  features.forEach((f, k) => {
+    if (inRelease.has(f.number) && !onMaint(f)) return
+    const subs = subsOf[k], sts = subs.map(status)
+    const tier = sts.some(s => s === 'draft' || s === 'ready' || s === 'landed') || inPR.has(f.number) ? 'In flight'
+      : sts.includes('done') ? 'Started' : 'Not started'
+    ;(onMaint(f) ? maintRows : tiers[tier]).push(featureRow(f, subs))
   })
+  // Live now and history come from the release tags; what changed is the GitHub Release on each tag.
+  const tags = tagsAll.map(t => tagOf(t.name) && t).filter(Boolean)
+  const dates = await tagDates(tags, token)
+  const notes = new Map(ghReleases.filter(r => r.name && r.name !== r.tag_name).map(r => [r.tag_name, r.name]))
+  const shipped = tags.map(t => ({ ...tagOf(t.name), date: dates[t.name], note: notes.get(t.name) || '' }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.name.localeCompare(a.name))
+  const label = Object.fromEntries(SURFACES)
+  const line = (t, who) => `<div class="p"><span class="w">${esc(who)}</span><a class="v" href="https://github.com/${OWNER}/${REPO}/releases/tag/${encodeURIComponent(t.name)}">${esc(t.version)}</a>${t.note ? `<span class="t" title="${esc(t.note)}">${esc(t.note)}</span>` : ''}<span class="dt">${day(t.date)}</span></div>`
+  const liveHtml = `<h2>Live now <a class="more" href="${SHIPS}">how a release ships</a></h2>`
+    + SURFACES.map(([s, name]) => { const t = shipped.find(x => x.surface === s); return t ? line(t, name) : '' }).join('')
+  const historyHtml = shipped.length ? `<details class="hist"><summary><h2>Release history · ${shipped.length}</h2></summary>${shipped.map(t => line(t, label[t.surface])).join('')}</details>` : ''
+  // Releases: each release's plan from its issue, its features, then its bugs and tasks.
+  const row = (name, chips) => chips.length ? `<div class="row"><div class="h"><div class="n"><span>${name}</span></div><span class="c">${chips.length}</span></div><div class="chips">${chips.join('')}</div></div>` : ''
+  const releaseHtml = releases.map((r, k) => {
+    const v = releaseOf(r), subs = relSubs[k], feats = subs.filter(isFeature), loose = subs.filter(s => !isFeature(s))
+    const closed = subs.filter(s => s.state === 'closed').length
+    const plan = planOf(r)
+    return `<h2><a href="${r.html_url}">Release ${esc(v)}</a> · ${closed}/${subs.length}</h2>`
+      + (plan ? `<p class="sub"><b>${esc(plan.status)}</b>${plan.target ? ` · ${esc(plan.target)}` : ''}</p>` : '')
+      + feats.sort((a, b) => (a.state === 'closed') - (b.state === 'closed') || b.number - a.number).map(f => featureRow(f, subsByNumber.get(f.number) || [])).join('')
+      + row('Bugs and tasks', loose.sort((a, b) => b.number - a.number).map(i => chip(i, shortTitle(i.title))))
+  }).join('')
   // A maintenance phase already shows on its feature's row; one inside any other feature shows here too.
   const maintFeatures = new Set(features.filter(onMaint).map(f => String(f.number)))
   const parentOf = i => (i.parent_issue_url || '').split('/').pop()
@@ -248,10 +326,12 @@ async function load(token) {
   const maintLoose = maintIssues.filter(i => !i.parent_issue_url)
   const maintInside = maintIssues.filter(i => i.parent_issue_url && !maintFeatures.has(parentOf(i)))
   let html = desk(issuesAll.filter(i => onDesk(i) && i.number !== DESK_HUB), issuesAll, prs)
+    + liveHtml
+    + releaseHtml
     + prodList(issues.filter(i => onProd(i) && i.number !== PROD_HUB), chip)
     + maintenance(issues.filter(onMaint).length, maintRows, maintLoose, maintInside, chip)
     + stacks(prs)
-  for (const [name, rows] of Object.entries(tiers)) if (rows.length) html += `<h2>${name} · ${rows.length}</h2>` + rows.join('')
+  for (const [name, rows] of Object.entries(tiers)) if (rows.length) html += `<h2>Not in a release · ${name} · ${rows.length}</h2>` + rows.join('')
   if (standalone.length) {
     const groups = {}
     for (const i of standalone) {
@@ -262,10 +342,11 @@ async function load(token) {
     for (const g of ['Bugs', 'Tasks', 'Other']) if (groups[g])
       html += `<div class="row"><div class="h"><div class="n">${g}</div><span class="c">${groups[g].length}</span></div><div class="chips">${groups[g].map(i => chip(i, shortTitle(i.title))).join('')}</div></div>`
   }
+  html += historyHtml
   $('board').innerHTML = html
   $('status').hidden = true
   $('foot').hidden = false
-  $('foot').innerHTML = `Updated ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. Tap a chip to open its issue, or its PR when one is open. Count = done or on develop. <button class="ghost" id="forget" type="button">Forget my token</button>`
+  $('foot').innerHTML = `Updated ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. Tap a chip to open its issue, or its PR when one is open. Count = done or on its version branch. <button class="ghost" id="forget" type="button">Forget my token</button>`
   $('forget').onclick = () => { store.set(null); location.reload() }
 }
 
