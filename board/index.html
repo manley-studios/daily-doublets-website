@@ -42,7 +42,7 @@ section{scroll-margin-top:12px}
 h1{font-size:22px;font-weight:700;margin:0 0 6px}
 div.key{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:13px;margin-bottom:8px}
 .key b{font-weight:500;margin-right:4px}.key span{white-space:nowrap}
-.key i.cnt{margin-right:4px}i.cnt{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;border-radius:999px;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}.cnt.landed{background:var(--landed)}.cnt.ready,.cnt.draft{box-sizing:border-box;width:14px;min-width:0;height:14px;padding:0;margin:0 3px;border-radius:2px;transform:rotate(45deg)}.cnt.ready{background:var(--pr)}.cnt.draft{background:var(--bg);border:1px solid var(--pr);color:var(--pr)}.cnt.ready span,.cnt.draft span{transform:rotate(-45deg)}
+.left{font-style:normal;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;margin-left:-1px}
 h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:26px 0 6px;font-weight:500}
 .row{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.x{color:var(--mute);font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--fg);text-decoration:none}.chip i{font-style:normal;font-size:13px}.chip.done{color:var(--mute)}.chip:focus-visible{outline:2px solid var(--landed)}
 .n a,.n span{color:var(--fg);text-decoration:none;font-size:15px;font-weight:500}
@@ -136,7 +136,7 @@ details.hist summary{cursor:pointer;list-style:none}details.hist summary::-webki
 <main>
   <div id="ptr" aria-hidden="true"></div>
   <header><h1>Features</h1><div class="upd" id="upd" hidden><span id="when"></span><button type="button" id="refresh">↻ Refresh</button></div></header>
-  <div class="key"><span><b class="key">▲</b>desk, gates work</span><span><b class="done">✓</b>done</span><span><b class="landed">●</b>merged, still open</span><span><b class="ready">◆</b>PR ready</span><span><b class="draft">◇</b>PR draft</span><span><b class="todo">○</b>to do</span><span><i class="cnt landed"><span>2</span></i>todos left in the issue</span></div>
+  <div class="key"><span><b class="key">▲</b>desk, gates work</span><span><b class="done">✓</b>done</span><span><b class="landed">●</b>merged, still open</span><span><b class="ready">◆</b>PR ready</span><span><b class="draft">◇</b>PR draft</span><span><b class="todo">○</b>to do</span><span><b class="landed">●</b><b class="landed left">2</b>&nbsp;todos left in the issue</span></div>
   <form id="auth" hidden>
     <input id="token" type="password" autocomplete="off" placeholder="Token" aria-label="Token">
     <button type="submit">Show the board</button>
@@ -317,10 +317,10 @@ async function load(token) {
   const todosLeft = x => (String(x.body || '').replace(/```[\s\S]*?```/g, '').replace(/<!--[\s\S]*?-->/g, '').match(/^\s*[-*+] \[ \]/gm) || []).length
   const chip = (x, text) => {
     const st = status(x), pr = inPR.get(x.number)
-    const left = st === 'landed' || st === 'ready' || st === 'draft' ? todosLeft(x) : 0
+    const left = st !== 'done' ? todosLeft(x) : 0
     const href = pr && (st === 'draft' || st === 'ready') ? pr.html_url : x.html_url
     const tip = pr && href === pr.html_url ? `PR #${pr.number} (${pr.draft ? 'draft' : 'ready for review'}) · #${x.number} ${x.title}` : `#${x.number} ${x.title}`
-    const icon = left ? `<i class="cnt ${st}"><span>${left}</span></i>` : `<i class="${st}">${SYM[st]}</i>`
+    const icon = `<i class="${st}">${SYM[st]}</i>` + (left ? `<i class="left ${st}">${left}</i>` : '')
     return `<a class="chip ${st}" href="${href}" title="${esc(tip + (left ? ` · ${left} todo${left > 1 ? 's' : ''} left` : ''))}">${icon}${esc(text || phaseLabel(x))}</a>`
   }
   const tiers = { 'In flight': [], 'Started': [], 'Not started': [] }, maintRows = []
