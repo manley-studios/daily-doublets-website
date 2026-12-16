@@ -1,0 +1,8 @@
+# www.doublets.fun (#2596). Every public page may be crawled; the sitemap lists them.
+# /board/ is the internal feature board. It also carries noindex, which is what keeps it out of
+# results; this line saves crawlers the trip.
+User-agent: *
+Allow: /
+Disallow: /board/
+
+Sitemap: https://www.doublets.fun/sitemap.xml
