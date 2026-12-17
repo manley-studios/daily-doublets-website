@@ -73,7 +73,7 @@ h2 a{color:inherit;text-decoration:none}h2 a:hover{text-decoration:underline}
 .p .s{flex:none;width:14px;text-align:center}
 .p .w{flex:none;width:64px;color:var(--mute)}.p .v{flex:none;width:64px;font-family:var(--mono);font-size:12px;color:var(--fg);text-decoration:none}.p .v:hover{text-decoration:underline}.p .dt{flex:none;margin-left:auto;padding-left:8px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
 .more{margin-left:8px;letter-spacing:0;text-transform:none;font-size:12px;text-decoration:underline!important}
-.sub b{font-weight:500;color:var(--fg)}
+.sub b{font-weight:500;color:var(--fg)}.sub.gate{margin-top:-4px}.sub.gate b.draft{color:var(--pr)}.sub.gate b.done{color:var(--done)}
 details.hist summary{cursor:pointer;list-style:none}details.hist summary::-webkit-details-marker{display:none}details.hist summary h2{display:inline-block}details.hist summary h2::after{content:" ▸"}details.hist[open] summary h2::after{content:" ▾"}
 .next{flex:none;padding:0 7px;border-radius:999px;background:var(--tagbg);color:var(--tagfg);font-size:12px;font-weight:500}
 </style>
@@ -101,6 +101,16 @@ details.hist summary{cursor:pointer;list-style:none}details.hist summary::-webki
   release lists no PRs of its own. Its count is closed sub-issues over all of them.
   A feature inside a release shows only there.
 
+  A release also shows its prod validation (#2642, Porter 2026-12-16). A prod story is never a
+  sub-issue, but its body says "Part of #N": when N is the release issue, or a feature that is a
+  sub-issue of the release, the story belongs to that release. Open and closed stories both count,
+  so the Prod validation row reads closed/total, and the line under the plan says whether the
+  release is ready to submit: "◇ Prod validation 2/7 · not ready to submit" until every story is
+  closed, then "✓ Production validated · ready to submit to Apple and Google". A release with no
+  prod stories has neither. The label itself is unchanged.
+  Its other sub-issues split into Bugs (typed Bug or labelled bug) and Tasks, each counted
+  done/total like a feature row; a prod story that is also a sub-issue counts as prod, not a task.
+
   A blue ● (landed) is an open issue that a merged PR names (Closes / Part of / Fixes / Resolves #N),
   into a version branch or main: the work is in, and the issue is still open for what is unproven.
   The merged PRs read are the 300 most recently updated, which covers every release in flight.
@@ -119,8 +129,8 @@ details.hist summary{cursor:pointer;list-style:none}details.hist summary::-webki
     No steps yet        it has no Gates line
   Desk items are left out of Standalone, so each shows once.
 
-  Prod validation lists every open issue labelled prod-validation (except the old #801 hub,
-  which is no longer shown as a feature either), split into those with a PR open or on a version
+  Prod validation lists every open issue labelled prod-validation that belongs to no release
+  (except the old #801 hub, which is no longer shown as a feature either), split into those with a PR open or on a version
   branch and those still waiting on a release. A prod story is not a sub-issue of its feature, so this is
   the only place it shows, and a feature's row counts development only.
 
@@ -239,7 +249,7 @@ function prodList(items, chip) {
     const c = chip(i, featureName(i.title))
     ;(c.includes('class="chip todo"') ? rows['Waiting on a release'] : rows['In flight']).push(c)
   }
-  let html = `<h2>Prod validation · ${items.length}</h2>`
+  let html = `<h2>Prod validation · not in a release · ${items.length}</h2>`
   for (const [name, chips] of Object.entries(rows)) if (chips.length)
     html += `<div class="row"><div class="h"><div class="n"><span>${name}</span></div><span class="c">${chips.length}</span></div><div class="chips">${chips.join('')}</div></div>`
   return html
@@ -288,7 +298,7 @@ function stacks(prs) {
 
 async function load(token) {
   $('status').textContent = 'Loading…'
-  const [issuesAll, prs, tagsAll, ghReleases, closedPRs] = await Promise.all([pages('/issues?state=open', token), pages('/pulls?state=open', token), pages('/tags', token), pages('/releases', token), recent('/pulls?state=closed&sort=updated&direction=desc', token, 3)])
+  const [issuesAll, prs, tagsAll, ghReleases, closedPRs, closedProd] = await Promise.all([pages('/issues?state=open', token), pages('/pulls?state=open', token), pages('/tags', token), pages('/releases', token), recent('/pulls?state=closed&sort=updated&direction=desc', token, 3), pages(`/issues?state=closed&labels=${PROD}`, token)])
   const named = pr => [...(pr.body || '').matchAll(/^(?:Closes|Part of|Fixes|Resolves) #(\d+)/gm)].map(m => +m[1])
   const inPR = new Map()
   for (const pr of prs) for (const n of named(pr)) if (!inPR.has(n)) inPR.set(n, pr)
@@ -309,6 +319,12 @@ async function load(token) {
   const fetched = await Promise.all(fetchFor.map(f => pages(`/issues/${f.number}/sub_issues`, token)))
   const subsByNumber = new Map(fetchFor.map((f, k) => [f.number, fetched[k]]))
   const subsOf = features.map(f => subsByNumber.get(f.number))
+  // A prod story belongs to the release its "Part of #N" names, directly or through one of its features.
+  const releaseFor = new Map()
+  releases.forEach((r, k) => { releaseFor.set(r.number, r.number); relSubs[k].filter(isFeature).forEach(f => releaseFor.set(f.number, r.number)) })
+  const partOf = i => { const m = (i.body || '').match(/^Part of #(\d+)/m); return m ? +m[1] : null }
+  const prodRelease = i => releaseFor.get(partOf(i))
+  const prodAll = [...issues.filter(onProd), ...closedProd.filter(i => !i.pull_request)].filter(i => i.number !== PROD_HUB)
 
   const status = x => x.state === 'closed' ? 'done'
     : inPR.has(x.number) ? (inPR.get(x.number).draft ? 'draft' : 'ready')
@@ -354,15 +370,32 @@ async function load(token) {
     + SURFACES.map(([s, name]) => { const t = shipped.find(x => x.surface === s); return t ? line(t, name) : '' }).join('')
   const historyHtml = shipped.length ? `<details class="hist"><summary><h2>Release history · ${shipped.length}</h2></summary>${shipped.map(t => line(t, label[t.surface])).join('')}</details>` : ''
   // Releases: each release's plan from its issue, its features, then its bugs and tasks.
-  const row = (name, chips) => chips.length ? `<div class="row"><div class="h"><div class="n"><span>${name}</span></div><span class="c">${chips.length}</span></div><div class="chips">${chips.join('')}</div></div>` : ''
+  // A counted row: done/total, open items first; past 12, the closed ones fold into one chip.
+  const countRow = (name, items, text, isDone) => {
+    if (!items.length) return ''
+    const sorted = items.sort((a, b) => (a.state === 'closed') - (b.state === 'closed') || b.number - a.number)
+    const nd = sorted.filter(i => i.state === 'closed').length
+    const chips = sorted.length > 12
+      ? sorted.filter(i => i.state !== 'closed').map(i => chip(i, text(i))).join('') + (nd ? `<span class="chip done"><i class="done">✓</i>${nd} closed</span>` : '')
+      : sorted.map(i => chip(i, text(i))).join('')
+    return `<div class="row"><div class="h"><div class="n"><span>${name}</span></div><span class="c">${items.filter(isDone).length}/${items.length}</span></div><div class="chips">${chips}</div></div>`
+  }
+  const isBug = i => (i.type && i.type.name === 'Bug') || labels(i).includes('bug')
+  const finished = i => { const st = status(i); return st === 'done' || st === 'landed' }
   const releaseHtml = releases.map((r, k) => {
-    const v = releaseOf(r), subs = relSubs[k], feats = subs.filter(isFeature), loose = subs.filter(s => !isFeature(s))
+    const v = releaseOf(r), subs = relSubs[k], feats = subs.filter(isFeature), loose = subs.filter(s => !isFeature(s) && !onProd(s))
     const closed = subs.filter(s => s.state === 'closed').length
-    const plan = planOf(r)
+    const plan = planOf(r), prod = prodAll.filter(i => prodRelease(i) === r.number)
+    const validated = prod.filter(i => i.state === 'closed').length
+    const gate = !prod.length ? ''
+      : validated === prod.length ? `<p class="sub gate"><b class="done">✓ Production validated</b> · ready to submit to Apple and Google</p>`
+      : `<p class="sub gate"><b class="draft">◇ Prod validation ${validated}/${prod.length}</b> · not ready to submit</p>`
     return `<section id="r${esc(v.replace('.', '-'))}"><h2><a href="${r.html_url}">Release ${esc(v)}</a> · ${closed}/${subs.length}</h2>`
-      + (plan ? `<p class="sub"><b>${esc(plan.status)}</b>${plan.target ? ` · ${esc(plan.target)}` : ''}</p>` : '')
+      + (plan ? `<p class="sub"><b>${esc(plan.status)}</b>${plan.target ? ` · ${esc(plan.target)}` : ''}</p>` : '') + gate
       + feats.sort((a, b) => (a.state === 'closed') - (b.state === 'closed') || b.number - a.number).map(f => featureRow(f, subsByNumber.get(f.number) || [])).join('')
-      + row('Bugs and tasks', loose.sort((a, b) => b.number - a.number).map(i => chip(i, shortTitle(i.title)))) + '</section>'
+      + countRow('Prod validation', prod, i => featureName(i.title), i => i.state === 'closed')
+      + countRow('Bugs', loose.filter(isBug), i => shortTitle(i.title), finished)
+      + countRow('Tasks', loose.filter(i => !isBug(i)), i => shortTitle(i.title), finished) + '</section>'
   }).join('')
   // A maintenance phase already shows on its feature's row; one inside any other feature shows here too.
   const maintFeatures = new Set(features.filter(onMaint).map(f => String(f.number)))
@@ -371,7 +404,7 @@ async function load(token) {
   const maintLoose = maintIssues.filter(i => !i.parent_issue_url)
   const maintInside = maintIssues.filter(i => i.parent_issue_url && !maintFeatures.has(parentOf(i)))
   const deskHtml = desk(issuesAll.filter(i => onDesk(i) && i.number !== DESK_HUB), issuesAll, prs)
-  const prodHtml = prodList(issues.filter(i => onProd(i) && i.number !== PROD_HUB), chip)
+  const prodHtml = prodList(issues.filter(i => onProd(i) && i.number !== PROD_HUB && !prodRelease(i)), chip)
   const maintHtml = maintenance(issues.filter(onMaint).length, maintRows, maintLoose, maintInside, chip)
   const stacksHtml = stacks(prs)
   let nirHtml = ''

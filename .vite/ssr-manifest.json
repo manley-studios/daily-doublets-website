@@ -1,6 +1,6 @@
 {
   "\u0000plugin-vue:export-helper": [
-    "/assets/HomeView-CF6RURT3.js",
+    "/assets/HomeView-gdDcWWtw.js",
     "/assets/HomeView-CI7CU9Id.css"
   ],
   "\u0000vite/modulepreload-polyfill.js": [
@@ -79,35 +79,35 @@
     "/assets/brand-mark-CtTu95xS.png"
   ],
   "src/components/DownloadAppCTA.vue": [
-    "/assets/DownloadAppCTA-CL5xMKHy.js"
+    "/assets/DownloadAppCTA-hXo4GXG2.js"
   ],
   "src/components/Footer.vue": [
     "/assets/brand-mark-CtTu95xS.png"
   ],
   "src/components/LegalPage.vue": [
-    "/assets/LegalPage-D1__usEH.js"
+    "/assets/LegalPage-BUOng11z.js"
   ],
   "src/components/NavigationBar.vue": [
     "/assets/brand-mark-CtTu95xS.png"
   ],
   "src/components/SectionShell.vue": [
-    "/assets/HomeView-CF6RURT3.js",
+    "/assets/HomeView-gdDcWWtw.js",
     "/assets/HomeView-CI7CU9Id.css"
   ],
   "src/components/TutorialPuzzle.vue": [
-    "/assets/HomeView-CF6RURT3.js",
+    "/assets/HomeView-gdDcWWtw.js",
     "/assets/HomeView-CI7CU9Id.css"
   ],
   "src/components/TutorialPuzzle.vue?vue&type=style&index=0&scoped=64e2ad0a&lang.css": [
-    "/assets/HomeView-CF6RURT3.js",
+    "/assets/HomeView-gdDcWWtw.js",
     "/assets/HomeView-CI7CU9Id.css"
   ],
   "src/components/WordChain.vue": [
-    "/assets/HomeView-CF6RURT3.js",
+    "/assets/HomeView-gdDcWWtw.js",
     "/assets/HomeView-CI7CU9Id.css"
   ],
   "src/components/WordTiles.vue": [
-    "/assets/WordTiles-CAJQ5YRP.js"
+    "/assets/WordTiles-Bkd0jZ7X.js"
   ],
   "src/data/site.js": [
     "/assets/brand-mark-CtTu95xS.png"
@@ -122,19 +122,19 @@
     "/assets/brand-mark-CtTu95xS.png"
   ],
   "src/views/ClubInviteView.vue": [
-    "/assets/ClubInviteView-DOxm6Bn0.js"
+    "/assets/ClubInviteView-C-JhNvEQ.js"
   ],
   "src/views/HomeView.vue": [
-    "/assets/HomeView-CF6RURT3.js",
+    "/assets/HomeView-gdDcWWtw.js",
     "/assets/HomeView-CI7CU9Id.css"
   ],
   "src/views/NotFoundView.vue": [
-    "/assets/NotFoundView-DsO8jJj3.js"
+    "/assets/NotFoundView-B3g1OJUv.js"
   ],
   "src/views/PrivacyPolicyView.vue": [
-    "/assets/PrivacyPolicyView-DiR1pZRr.js"
+    "/assets/PrivacyPolicyView-CjMzgUHr.js"
   ],
   "src/views/TermsOfUseView.vue": [
-    "/assets/TermsOfUseView-ygGYo1lq.js"
+    "/assets/TermsOfUseView-B33rY3n8.js"
   ]
 }
